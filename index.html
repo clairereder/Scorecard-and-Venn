@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Stakeholder Vignettes — Work the Cases</title>
+<title>Stakeholder Vignettes: Work the Cases</title>
 <!--
   INSTRUCTORS: All five scenarios + their sample answers live in the SCENARIOS
-  array in the script below. Each has: title, body (HTML), sample scorecard
-  (levels 1-5 per cell), venn placement ("access" | "both" | "cost" per
-  stakeholder), tensions[], and alignment[]. Edit freely. Runs fully client-side.
+  array in the script below. Each has: tab, title, body (HTML), sample scorecard
+  (levels 1-5 per cell), tensions[], and alignment[]. Edit freely.
+  Runs fully client-side.
 -->
 <style>
   :root{
@@ -66,21 +66,6 @@
   .cell button[data-level="3"]{background:var(--l3);color:#143A22;border-color:transparent}
   .cell button[data-level="4"]{background:var(--l4);color:#fff;border-color:transparent}
   .cell button[data-level="5"]{background:var(--l5);color:#fff;border-color:transparent}
-  /* venn */
-  .venn-stage{position:relative;max-width:620px;margin:6px auto 4px;aspect-ratio:600/400}
-  .venn-stage svg{width:100%;height:100%;display:block}
-  .vzone{position:absolute;top:55%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;align-items:center}
-  .vzone.left{left:3%;width:27%}
-  .vzone.mid{left:50%;transform:translate(-50%,-50%);width:22%}
-  .vzone.right{right:3%;width:27%}
-  .vchip{width:100%;border:none;border-radius:999px;padding:6px 8px;font-size:11.5px;font-weight:700;cursor:pointer;background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.18);font-family:var(--sans)}
-  .vchip:hover{background:var(--card)}
-  .vchip:focus-visible{outline:3px solid #9CC4AC;outline-offset:2px}
-  .vchip[disabled]{cursor:default;box-shadow:none}
-  .tray{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:6px 0 2px}
-  .tray .lbl{font-size:13px;color:var(--gray);font-weight:600}
-  .tray .vchip{width:auto}
-  .vhint{text-align:center;font-size:13px;color:var(--gray);margin:2px 0 0}
   /* reflect */
   .reflect{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
   .reflect .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -96,14 +81,14 @@
   .sample ol{margin:0;padding-left:20px}
   .sample li{margin-bottom:6px;font-size:14px}
   .foot{margin-top:30px;font-size:12px;color:var(--gray);border-top:1px solid var(--line);padding-top:14px}
-  @media (max-width:620px){ .reflect{grid-template-columns:1fr} h1{font-size:27px} .vchip{font-size:10.5px} }
+  @media (max-width:620px){ .reflect{grid-template-columns:1fr} h1{font-size:27px} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <p class="eyebrow">Stakeholder Vignettes</p>
   <h1>Work the Cases</h1>
-  <p class="lead">Pick a scenario, then work the three steps: map each stakeholder's priorities on the scorecard, place them into coalitions on the Venn, and name the tensions and alignment you see. Switch scenarios any time — there's a sample analysis under each.</p>
+  <p class="lead">Pick from the five scenarios and work the steps. Map each stakeholder's priorities on the scorecard, and name the tensions and alignments you see. You can complete all five and view sample analyses for each.</p>
 
   <div class="tabs" id="tabs" role="tablist" aria-label="Scenarios"></div>
 
@@ -131,12 +116,6 @@
   </div>
 
   <p class="step">Step 2</p>
-  <h2>Map the coalitions</h2>
-  <p class="vhint">Click a stakeholder to move it: <strong>Broad access → Both → Cost restraint → back to the tray.</strong></p>
-  <div class="venn-stage" id="vennStage"></div>
-  <div class="tray" id="tray"></div>
-
-  <p class="step">Step 3</p>
   <h2>Name what you see</h2>
   <div class="reflect">
     <div class="box"><label for="tensions">Two tensions</label><textarea id="tensions" placeholder="Where do stakeholders pull in opposite directions?"></textarea></div>
@@ -146,63 +125,55 @@
   <div class="reveal-wrap">
     <button class="btn" id="revealBtn" type="button" aria-expanded="false" aria-controls="sample">Reveal sample analysis</button>
     <div class="sample" id="sample">
-      <p style="margin-top:0;color:var(--gray);font-size:13px">One defensible reading — yours may differ. The reasoning is what counts.</p>
+      <p style="margin-top:0;color:var(--gray);font-size:13px">One defensible reading; yours may differ. The reasoning is what counts.</p>
       <h4>Suggested scorecard</h4>
       <div class="grid-scroll"><table id="sampleCard"><thead><tr id="sampleHead"></tr></thead><tbody id="sampleBody"></tbody></table></div>
-      <h4>Suggested coalitions</h4>
-      <div class="venn-stage" id="sampleVenn"></div>
       <h4>Tensions</h4><ol id="sampleTensions"></ol>
       <h4>Alignment</h4><ol id="sampleAlignment"></ol>
     </div>
   </div>
 
-  <p class="foot">Tuck School of Business at Dartmouth · Center for Health Care — Stakeholder Vignettes.</p>
+  <p class="foot">Tuck School of Business at Dartmouth · Center for Health Care · Stakeholder Vignettes.</p>
 </div>
 
 <script>
-var DIMS=["Access","Cost Patient","Cost Population","Quality","Innovation"];
-var STAKES=["Patients","Providers","Payers","Policymakers","Product developers","Employers"];
-var SHORT={"Patients":"Patients","Providers":"Providers","Payers":"Payers","Policymakers":"Policymakers","Product developers":"Product dev.","Employers":"Employers"};
+var DIMS=["Access","Cost - Patient","Cost - Population","Quality","Innovation"];
+var STAKES=["Patients","Providers","Payers","Policymakers","Product developers","emPloyers"];
 var LABELS={1:"Low",2:"Low–Med",3:"Med",4:"Med–High",5:"High"};
 
 var SCENARIOS=[
  {tab:"Hospital merger", title:"Two hospital systems want to merge",
-  body:"The two largest hospital systems in a metro area propose to <strong>merge into the region's dominant provider</strong>. They promise better-coordinated care and efficiencies; economists warn the combined system will gain far more leverage to <strong>negotiate higher prices</strong> with insurers — costs that flow through to premiums. State regulators must decide whether to approve.",
-  sample:{Patients:[4,4,2,4,2],Providers:[4,2,2,5,3],Payers:[3,2,5,3,2],Policymakers:[4,3,5,4,2],"Product developers":[3,2,2,3,3],Employers:[3,3,5,3,1]},
-  venn:{Providers:"access",Patients:"both",Policymakers:"both","Product developers":"both",Payers:"cost",Employers:"cost"},
-  tensions:["Market power vs. cost — a bigger system negotiates higher prices, raising society and employer costs, against the providers' promise of efficiency.","Claimed care coordination and quality vs. reduced competition and patient choice.","Provider scale and leverage vs. payers' and employers' cost control."],
-  alignment:["Payers + Employers want to block or condition the deal to limit price increases.","Providers want approval; Patients and Policymakers are split between the promised benefits and the cost/competition risks."]},
+  body:"Two hospital systems in a metro area propose to merge. They promise better-coordinated care and efficiencies. Economists and policymakers are concerned that the combined system will gain more leverage to negotiate higher prices with insurers – costs that will ultimately flow to the patients. State regulators must decide whether to approve the merger.",
+  sample:{Patients:[5,5,2,4,2],Providers:[5,2,2,5,3],Payers:[4,3,5,4,2],Policymakers:[4,4,5,4,2],"Product developers":[4,2,2,4,3],emPloyers:[4,4,5,4,1]},
+  tensions:["Market power vs. cost: a bigger system negotiates higher prices, raising society and employer costs, against the providers' promise of efficiency.","Care coordination and efficiencies vs. access and patient choice.","Provider scale and leverage vs. payers' and employers' cost control."],
+  alignment:["Payers + Employers are concerned the merger will lead to price increases.","Providers and Patients share concerns about patient access."]},
 
  {tab:"Alzheimer's drug", title:"A costly new Alzheimer's drug",
-  body:"A new drug modestly slows cognitive decline. It costs <strong>~$30,000 per year</strong>, requires ongoing monitoring for side effects, and <strong>millions</strong> of patients could be eligible — most of them on Medicare. Advocacy groups are pushing hard for coverage; the evidence on real-world benefit is debated.",
-  sample:{Patients:[5,4,1,4,4],Providers:[4,2,2,5,3],Payers:[2,1,5,4,2],Policymakers:[4,3,5,4,3],"Product developers":[5,1,1,4,5],Employers:[3,3,4,3,2]},
-  venn:{Patients:"access","Product developers":"access",Providers:"both",Policymakers:"both",Payers:"cost",Employers:"cost"},
-  tensions:["Huge eligible population × high price = enormous Medicare/taxpayer cost vs. intense patient and advocate demand for access.","Modest, uncertain benefit vs. high price — a quality/value question colliding with cost.","Access vs. society cost, amplified because the public (Medicare) pays."],
-  alignment:["Patients + Product developers want the broadest possible coverage.","Payers + Policymakers + Employers favor limiting or conditioning coverage (e.g., coverage with evidence development)."]},
+  body:"A new drug modestly slows cognitive decline. It costs <strong>~$30,000 per year</strong>, requires ongoing monitoring for side effects, and <strong>millions</strong> of patients could be eligible, most of them on Medicare. Advocacy groups are pushing hard for coverage; the cost/benefit analysis is not clear.",
+  sample:{Patients:[5,4,1,4,4],Providers:[4,2,2,5,3],Payers:[2,1,5,4,2],Policymakers:[4,3,5,4,3],"Product developers":[5,1,1,4,5],emPloyers:[3,3,3,3,2]},
+  tensions:["Huge eligible population × high price = enormous Medicare/taxpayer cost vs. intense patient and advocate demand for access.","Modest, uncertain benefit vs. high price presents issues of value.","Access vs. society cost – this tension is amplified because of the potential extreme cost to the Medicare program."],
+  alignment:["Patients + Product developers want the broadest possible coverage.","Payers and policymakers favor limiting or conditioning coverage for specific patient populations versus making the drug widely available."]},
 
  {tab:"Telehealth", title:"A statewide telehealth mandate",
-  body:"A state proposes requiring insurers to <strong>cover telehealth visits and pay them at parity</strong> with in-person visits, aiming to expand access in rural areas. Supporters cite convenience and reach; insurers warn that parity plus easier access could raise total utilization and cost.",
-  sample:{Patients:[5,3,2,3,4],Providers:[4,2,2,4,4],Payers:[3,2,5,3,3],Policymakers:[5,3,4,3,4],"Product developers":[5,2,2,3,5],Employers:[3,3,4,3,3]},
-  venn:{Patients:"access",Providers:"access","Product developers":"access",Policymakers:"both",Payers:"cost",Employers:"both"},
-  tensions:["Access and convenience vs. added utilization and cost — payers fear easier access drives more visits.","Payment parity (which providers want) vs. payers' cost control.","Convenience/access vs. open questions about the quality and appropriateness of virtual care."],
+  body:"A state proposes requiring insurers to <strong>cover telehealth visits and pay them at parity</strong> with in-person visits, aiming to expand access in rural areas. Supporters cite convenience and reach; insurers are concerned that reimbursement parity combined with easier access could raise total utilization and costs.",
+  sample:{Patients:[5,4,2,4,4],Providers:[4,2,2,4,4],Payers:[3,2,5,4,3],Policymakers:[5,3,4,3,4],"Product developers":[5,2,2,3,5],emPloyers:[3,3,4,3,3]},
+  tensions:["Access and convenience vs. added utilization and cost: payers fear easier access drives more visits.","Payment parity (which providers want) vs. payers' cost control.","Convenience/access vs. open questions about the quality and appropriateness of virtual care."],
   alignment:["Patients + Providers + Product developers + Policymakers broadly favor expanded access.","Payers + Employers focus on the premium impact and want guardrails on utilization."]},
 
- {tab:"Narrow network", title:"A cheaper plan that drops the top hospital",
-  body:"To lower premiums, an employer offers a <strong>narrow-network plan</strong> whose network <strong>excludes the region's leading — and most expensive — academic medical center</strong>. Employees save on premiums but lose in-network access to that hospital's specialists.",
-  sample:{Patients:[5,5,2,5,2],Providers:[5,2,2,5,3],Payers:[2,2,4,3,2],Policymakers:[4,3,4,3,2],"Product developers":[3,2,2,3,2],Employers:[2,3,5,3,1]},
-  venn:{Providers:"access",Patients:"both","Product developers":"both",Policymakers:"both",Payers:"cost",Employers:"cost"},
-  tensions:["Cost (employer and payer want a cheaper plan) vs. access and quality (patients and the academic hospital want it included).","Lower premiums vs. in-network access to preferred, high-quality providers — the individual-cost / access trade-off.","Network-adequacy rules (policy) vs. cost-driven network narrowing."],
-  alignment:["Employers + Payers want the lower-cost narrow network.","Patients + the excluded hospital want broad access; Policymakers referee via adequacy rules."]},
+ {tab:"Narrow network", title:"A less expensive plan that drops the top hospital",
+  body:"To offer lower premiums, an employer offers a narrow network plan that excludes the region's leading, and most expensive, academic medical center. Employees save on premiums but lose in-network access to the academic medical center.",
+  sample:{Patients:[5,5,2,5,2],Providers:[5,2,2,5,3],Payers:[2,2,4,3,2],Policymakers:[4,3,4,3,2],"Product developers":[3,2,2,3,2],emPloyers:[3,3,5,3,1]},
+  tensions:["Employer and payers are focused on cost and the ability to offer a less expensive plan.","Patients and providers (the academic medical center) are focused on access and quality and want the academic medical center included in the plan.","Patients have a tension between their costs and their access."],
+  alignment:["Employers + Payers want the lower-cost narrow network.","Patients + the excluded hospital want broad access."]},
 
  {tab:"Digital health", title:"A startup seeking reimbursement",
   body:"A digital-health startup has a <strong>wearable + app for remote monitoring of heart-failure patients</strong>. Early data suggest it may cut costly hospital readmissions, but the evidence is still maturing. The startup needs <strong>payers to reimburse it</strong> and <strong>physicians to adopt it</strong> into their workflow.",
-  sample:{Patients:[4,3,2,4,5],Providers:[3,2,2,4,3],Payers:[2,2,4,4,3],Policymakers:[4,3,3,4,4],"Product developers":[5,2,2,4,5],Employers:[3,3,3,3,3]},
-  venn:{"Product developers":"access",Patients:"access",Policymakers:"both",Providers:"both",Employers:"both",Payers:"cost"},
-  tensions:["Market access (the startup wants reimbursement and volume) vs. payers' demand for evidence that it truly lowers cost.","Provider adoption friction — workflow, liability, payment — vs. patient and startup enthusiasm.","Upfront cost now vs. uncertain long-term savings (time horizon + evidence)."],
-  alignment:["Product developer + Patients (+ Policymakers) want adoption and innovation.","Payers + cautious Providers want proof of value before scaling."]}
+  sample:{Patients:[4,3,2,4,5],Providers:[3,2,3,4,3],Payers:[2,2,4,4,3],Policymakers:[4,3,3,4,4],"Product developers":[5,2,2,4,5],emPloyers:[3,3,3,3,3]},
+  tensions:["Market access (the startup wants reimbursement and volume) vs. payers' demand for evidence that it truly lowers cost.","Provider adoption friction (workflow, liability, payment) vs. patient and startup enthusiasm.","Upfront cost vs. uncertain savings (evidence is still maturing)."],
+  alignment:["Product developer and patients are focused on innovation and access to new technology.","Payers and providers often proceed cautiously with new technology and look for evidence of clinical and cost effectiveness. Who bears the cost of the technology can be an open question (does the provider have to purchase it? Does using the technology increase labor requirements or require IT integration)."]}
 ];
 
-var current=0, active=null, placements={};
+var current=0, active=null;
 
 /* ---------- scenario tabs ---------- */
 var tabsEl=document.getElementById("tabs");
@@ -225,7 +196,7 @@ STAKES.forEach(function(s){
   DIMS.forEach(function(d){
     var td=document.createElement("td"); td.className="cell";
     var b=document.createElement("button"); b.type="button";
-    b.setAttribute("aria-label", s+" — "+d+": not set");
+    b.setAttribute("aria-label", s+" - "+d+": not set");
     b.addEventListener("click", function(){ paint(b,s,d); });
     td.appendChild(b); tr.appendChild(td);
   });
@@ -241,45 +212,12 @@ swatches.forEach(function(sw){
 });
 function paint(btn,s,d){
   if(active===null){ var bar=document.getElementById("swatches"); bar.classList.remove("palette-pulse"); void bar.offsetWidth; bar.classList.add("palette-pulse"); return; }
-  if(active===0){ btn.removeAttribute("data-level"); btn.textContent=""; btn.setAttribute("aria-label",s+" — "+d+": not set"); }
-  else { btn.setAttribute("data-level",active); btn.textContent=LABELS[active]; btn.setAttribute("aria-label",s+" — "+d+": "+LABELS[active]); }
+  if(active===0){ btn.removeAttribute("data-level"); btn.textContent=""; btn.setAttribute("aria-label",s+" - "+d+": not set"); }
+  else { btn.setAttribute("data-level",active); btn.textContent=LABELS[active]; btn.setAttribute("aria-label",s+" - "+d+": "+LABELS[active]); }
 }
 document.getElementById("resetBtn").addEventListener("click", function(){
   document.querySelectorAll("#cardBody .cell button").forEach(function(b){ b.removeAttribute("data-level"); b.textContent=""; });
 });
-
-/* ---------- Venn ---------- */
-function vennSVG(){
-  return '<svg viewBox="0 0 600 400" aria-hidden="true">'
-    +'<text x="150" y="30" text-anchor="middle" font-family="Cambria,Georgia,serif" font-size="19" font-weight="700" fill="#00693E">Broad access</text>'
-    +'<text x="450" y="30" text-anchor="middle" font-family="Cambria,Georgia,serif" font-size="19" font-weight="700" fill="#5f7f2e">Cost restraint</text>'
-    +'<circle cx="235" cy="222" r="150" fill="rgba(0,105,62,.12)" stroke="#00693E" stroke-width="2"/>'
-    +'<circle cx="365" cy="222" r="150" fill="rgba(127,166,60,.16)" stroke="#5f7f2e" stroke-width="2"/>'
-    +'</svg>';
-}
-function buildVennInteractive(){
-  var stage=document.getElementById("vennStage");
-  stage.innerHTML=vennSVG()
-    +'<div class="vzone left" data-zone="access"></div>'
-    +'<div class="vzone mid" data-zone="both"></div>'
-    +'<div class="vzone right" data-zone="cost"></div>';
-  renderChips();
-}
-function renderChips(){
-  ["access","both","cost"].forEach(function(z){ document.querySelector('#vennStage .vzone[data-zone="'+z+'"]').innerHTML=""; });
-  var tray=document.getElementById("tray"); tray.innerHTML='<span class="lbl">Tray:</span>';
-  STAKES.forEach(function(s){
-    var zone=placements[s]||null;
-    var chip=document.createElement("button");
-    chip.className="vchip"; chip.type="button"; chip.textContent=SHORT[s];
-    chip.setAttribute("aria-label", s+(zone?(" — "+zoneLabel(zone)):" — in tray"));
-    chip.addEventListener("click", function(){ cycle(s); });
-    if(zone){ document.querySelector('#vennStage .vzone[data-zone="'+zone+'"]').appendChild(chip); }
-    else { tray.appendChild(chip); }
-  });
-}
-function cycle(s){ var order=[null,"access","both","cost"]; var i=order.indexOf(placements[s]||null); placements[s]=order[(i+1)%order.length]; renderChips(); }
-function zoneLabel(z){ return z==="access"?"Broad access":z==="cost"?"Cost restraint":"Both"; }
 
 /* ---------- load / reset a scenario ---------- */
 function loadScenario(i){
@@ -288,7 +226,6 @@ function loadScenario(i){
   var sc=SCENARIOS[i];
   document.getElementById("scenarioBody").innerHTML="<h3>"+sc.title+"</h3><p>"+sc.body+"</p>";
   document.querySelectorAll("#cardBody .cell button").forEach(function(b){ b.removeAttribute("data-level"); b.textContent=""; });
-  placements={}; renderChips();
   document.getElementById("tensions").value=""; document.getElementById("alignment").value="";
   var panel=document.getElementById("sample"); panel.classList.remove("open");
   var rb=document.getElementById("revealBtn"); rb.setAttribute("aria-expanded","false"); rb.textContent="Reveal sample analysis";
@@ -316,19 +253,12 @@ function buildSample(){
     });
     sb.appendChild(tr);
   });
-  var sv=document.getElementById("sampleVenn");
-  sv.innerHTML=vennSVG()+'<div class="vzone left" data-zone="access"></div><div class="vzone mid" data-zone="both"></div><div class="vzone right" data-zone="cost"></div>';
-  STAKES.forEach(function(s){
-    var z=sc.venn[s]; var chip=document.createElement("span"); chip.className="vchip"; chip.setAttribute("disabled",""); chip.textContent=SHORT[s];
-    sv.querySelector('.vzone[data-zone="'+z+'"]').appendChild(chip);
-  });
   fill("sampleTensions", sc.tensions); fill("sampleAlignment", sc.alignment);
 }
 function fill(id,arr){ var ol=document.getElementById(id); ol.innerHTML=""; arr.forEach(function(t){ var li=document.createElement("li"); li.textContent=t; ol.appendChild(li); }); }
 function el(tag,cls,txt){ var e=document.createElement(tag); if(cls)e.className=cls; if(txt)e.textContent=txt; return e; }
 
 /* init */
-buildVennInteractive();
 loadScenario(0);
 </script>
 </body>
